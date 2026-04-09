@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МенюНеделя - Вкусно и просто каждый день</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(to bottom right, #fff7ed, #fef3c7);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-primary {
+            background: #f97316;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #ea580c;
+        }
+        
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 2px solid #e5e7eb;
+            color: #374151;
+        }
+        
+        .badge {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background: #ef4444;
+            color: white;
+            border-radius: 9999px;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .grid-cols-1 {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        
+        @media (min-width: 768px) {
+            .md-grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .lg-grid-cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        
+        .checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .step-number {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: #f97316;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Логотип -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('main')">
+                    <div class="bg-gradient-to-br from-orange-500 to-red-500 p-2.5 rounded-xl">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">МенюНеделя</h1>
+                        <p class="text-xs text-gray-500 hidden sm:block">Вкусно и просто каждый день</p>
+                    </div>
+                </div>
+
+                <!-- Навигация -->
+                <div class="flex items-center gap-3">
+                    <button onclick="showPage('favorites')" class="relative btn btn-secondary text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Избранное</span>
+                        <span id="favorites-count" class="badge hidden">0</span>
+                    </button>
+                    <button onclick="showPage('cart')" class="relative btn btn-primary text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Корзина</span>
+                        <span id="cart-count" class="badge hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div id="app" class="container mx-auto py-8 px-4"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // ===========================
+        // ДАННЫЕ ПРОДУКТОВ
+        // ===========================
+        const products = [
+            {
+                id: 'chicken',
+                name: 'Курица',
+                image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=800&h=800&fit=crop'
+            },
+            {
+                id: 'beef',
+                name: 'Говядина',
+                image: 'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=800&h=800&fit=crop'
+            },
+            {
+                id: 'fish',
+                name: 'Рыба',
+                image: 'https://images.unsplash.com/photo-1559737558-2f5a6d68e22b?w=800&h=800&fit=crop'
+            },
+            {
+                id: 'pork',
+                name: 'Свинина',
+                image: 'https://images.unsplash.com/photo-1602470520998-f4a52199a3d6?w=800&h=800&fit=crop'
+            },
+            {
+                id: 'vegetables',
+                name: 'Овощи',
+                image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=800&fit=crop'
+            },
+            {
+                id: 'pasta',
+                name: 'Паста',
+                image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&h=800&fit=crop'
+            }
+        ];
+
+        // ===========================
+        // ДАННЫЕ РЕЦЕПТОВ (30 штук)
+        // ===========================
+        const recipes = {
+            chicken: [
+                {
+                    id: 'chicken-1',
+                    name: 'Куриное филе в сливочном соусе',
+                    image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=800&h=600&fit=crop',
+                    cookTime: '30 мин',
+                    servings: 4,
+                    category: 'chicken',
+                    ingredients: [
+                        { name: 'Куриное филе', amount: '600 г' },
+                        { name: 'Сливки 20%', amount: '200 мл' },
+                        { name: 'Чеснок', amount: '3 зубчика' },
+                        { name: 'Масло сливочное', amount: '50 г' },
+                        { name: 'Соль, перец', amount: 'по вкусу' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте куриное филе небольшими кусочками. Посолите и поперчите.',
+                            image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте курицу на сливочном масле до золотистой корочки.',
+                            image: 'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте измельченный чеснок и сливки. Тушите 10 минут на медленном огне.',
+                            image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'chicken-2',
+                    name: 'Курица терияки',
+                    image: 'https://images.unsplash.com/photo-1603073176394-a8328d04d6b7?w=800&h=600&fit=crop',
+                    cookTime: '40 мин',
+                    servings: 4,
+                    category: 'chicken',
+                    ingredients: [
+                        { name: 'Куриное бедро', amount: '800 г' },
+                        { name: 'Соевый соус', amount: '100 мл' },
+                        { name: 'Мед', amount: '3 ст.л.' },
+                        { name: 'Имбирь', amount: '20 г' },
+                        { name: 'Кунжут', amount: '2 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Смешайте соевый соус, мед и тертый имбирь для маринада.',
+                            image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Замаринуйте курицу на 20 минут.',
+                            image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Обжарьте до готовности, посыпьте кунжутом.',
+                            image: 'https://images.unsplash.com/photo-1603073176394-a8328d04d6b7?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'chicken-3',
+                    name: 'Куриный суп с лапшой',
+                    image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&h=600&fit=crop',
+                    cookTime: '50 мин',
+                    servings: 6,
+                    category: 'chicken',
+                    ingredients: [
+                        { name: 'Курица', amount: '1 кг' },
+                        { name: 'Лапша', amount: '200 г' },
+                        { name: 'Морковь', amount: '2 шт' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Зелень', amount: 'пучок' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Сварите бульон из курицы (40 минут).',
+                            image: 'https://images.unsplash.com/photo-1613844237701-8f3664fc2eff?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте овощи и варите 10 минут.',
+                            image: 'https://images.unsplash.com/photo-1623428187969-5da2dcea5ebf?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте лапшу и зелень, варите 5 минут.',
+                            image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'chicken-4',
+                    name: 'Куриные котлеты',
+                    image: 'https://images.unsplash.com/photo-1619899704229-e30eb6f2f32b?w=800&h=600&fit=crop',
+                    cookTime: '35 мин',
+                    servings: 4,
+                    category: 'chicken',
+                    ingredients: [
+                        { name: 'Куриный фарш', amount: '500 г' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Яйцо', amount: '1 шт' },
+                        { name: 'Панировочные сухари', amount: '100 г' },
+                        { name: 'Растительное масло', amount: '50 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Смешайте фарш с мелко нарезанным луком и яйцом.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Сформируйте котлеты и обваляйте в сухарях.',
+                            image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Обжарьте с двух сторон до золотистой корочки.',
+                            image: 'https://images.unsplash.com/photo-1619899704229-e30eb6f2f32b?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'chicken-5',
+                    name: 'Курица в духовке с картофелем',
+                    image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&h=600&fit=crop',
+                    cookTime: '60 мин',
+                    servings: 6,
+                    category: 'chicken',
+                    ingredients: [
+                        { name: 'Курица целиком', amount: '1.5 кг' },
+                        { name: 'Картофель', amount: '1 кг' },
+                        { name: 'Чеснок', amount: '5 зубчиков' },
+                        { name: 'Специи', amount: 'по вкусу' },
+                        { name: 'Масло оливковое', amount: '3 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Натрите курицу специями и чесноком.',
+                            image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Разложите вокруг курицы картофель, сбрызните маслом.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Запекайте при 180°C около 1 часа.',
+                            image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ],
+            beef: [
+                {
+                    id: 'beef-1',
+                    name: 'Говядина с овощами',
+                    image: 'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=800&h=600&fit=crop',
+                    cookTime: '45 мин',
+                    servings: 4,
+                    category: 'beef',
+                    ingredients: [
+                        { name: 'Говядина', amount: '600 г' },
+                        { name: 'Болгарский перец', amount: '2 шт' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Соевый соус', amount: '50 мл' },
+                        { name: 'Масло растительное', amount: '3 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте говядину тонкими полосками.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте мясо на сильном огне 5 минут.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте овощи и соевый соус, тушите 10 минут.',
+                            image: 'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'beef-2',
+                    name: 'Бефстроганов',
+                    image: 'https://images.unsplash.com/photo-1595295333158-4742f28fbd85?w=800&h=600&fit=crop',
+                    cookTime: '40 мин',
+                    servings: 4,
+                    category: 'beef',
+                    ingredients: [
+                        { name: 'Говядина', amount: '500 г' },
+                        { name: 'Сметана', amount: '200 г' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Томатная паста', amount: '2 ст.л.' },
+                        { name: 'Мука', amount: '1 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте мясо соломкой и обжарьте.',
+                            image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте лук, томатную пасту и муку.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Влейте сметану и тушите 15 минут.',
+                            image: 'https://images.unsplash.com/photo-1595295333158-4742f28fbd85?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'beef-3',
+                    name: 'Говяжий стейк',
+                    image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop',
+                    cookTime: '20 мин',
+                    servings: 2,
+                    category: 'beef',
+                    ingredients: [
+                        { name: 'Стейк говяжий', amount: '400 г' },
+                        { name: 'Соль морская', amount: '1 ч.л.' },
+                        { name: 'Перец черный', amount: '1 ч.л.' },
+                        { name: 'Масло оливковое', amount: '2 ст.л.' },
+                        { name: 'Розмарин', amount: '2 веточки' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Достаньте стейк из холодильника за 30 минут до готовки.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Натрите солью и перцем, обжарьте по 3-4 минуты с каждой стороны.',
+                            image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Дайте отдохнуть 5 минут перед подачей.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'beef-4',
+                    name: 'Тушеная говядина с грибами',
+                    image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=800&h=600&fit=crop',
+                    cookTime: '90 мин',
+                    servings: 6,
+                    category: 'beef',
+                    ingredients: [
+                        { name: 'Говядина', amount: '1 кг' },
+                        { name: 'Шампиньоны', amount: '500 г' },
+                        { name: 'Лук', amount: '2 шт' },
+                        { name: 'Сметана', amount: '300 г' },
+                        { name: 'Лавровый лист', amount: '2 шт' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте мясо кубиками и обжарьте до корочки.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте лук, грибы и тушите 1 час с водой.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'За 10 минут до готовности добавьте сметану.',
+                            image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'beef-5',
+                    name: 'Говяжьи котлеты с сыром',
+                    image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop',
+                    cookTime: '35 мин',
+                    servings: 4,
+                    category: 'beef',
+                    ingredients: [
+                        { name: 'Говяжий фарш', amount: '600 г' },
+                        { name: 'Сыр твердый', amount: '150 г' },
+                        { name: 'Яйцо', amount: '1 шт' },
+                        { name: 'Хлеб', amount: '2 ломтика' },
+                        { name: 'Молоко', amount: '50 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Замочите хлеб в молоке, отожмите и смешайте с фаршем.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Положите кубик сыра внутрь каждой котлеты.',
+                            image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Обжарьте до готовности и золотистой корочки.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ],
+            fish: [
+                {
+                    id: 'fish-1',
+                    name: 'Запеченная семга',
+                    image: 'https://images.unsplash.com/photo-1559737558-2f5a6d68e22b?w=800&h=600&fit=crop',
+                    cookTime: '25 мин',
+                    servings: 4,
+                    category: 'fish',
+                    ingredients: [
+                        { name: 'Семга', amount: '600 г' },
+                        { name: 'Лимон', amount: '1 шт' },
+                        { name: 'Укроп', amount: 'пучок' },
+                        { name: 'Соль, перец', amount: 'по вкусу' },
+                        { name: 'Оливковое масло', amount: '2 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Натрите рыбу солью, перцем и сбрызните лимоном.',
+                            image: 'https://images.unsplash.com/photo-1580959375944-1ab5812c67b7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Положите веточки укропа на рыбу.',
+                            image: 'https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Запекайте при 180°C 20 минут.',
+                            image: 'https://images.unsplash.com/photo-1559737558-2f5a6d68e22b?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'fish-2',
+                    name: 'Рыбный суп',
+                    image: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=800&h=600&fit=crop',
+                    cookTime: '40 мин',
+                    servings: 6,
+                    category: 'fish',
+                    ingredients: [
+                        { name: 'Рыба (треска)', amount: '500 г' },
+                        { name: 'Картофель', amount: '4 шт' },
+                        { name: 'Морковь', amount: '1 шт' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Зелень', amount: 'пучок' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Сварите бульон из рыбы (20 минут).',
+                            image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте нарезанные овощи и варите 15 минут.',
+                            image: 'https://images.unsplash.com/photo-1613844237701-8f3664fc2eff?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте зелень и подавайте.',
+                            image: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'fish-3',
+                    name: 'Рыбные котлеты',
+                    image: 'https://images.unsplash.com/photo-1580959375944-1ab5812c67b7?w=800&h=600&fit=crop',
+                    cookTime: '30 мин',
+                    servings: 4,
+                    category: 'fish',
+                    ingredients: [
+                        { name: 'Рыбное филе', amount: '500 г' },
+                        { name: 'Яйцо', amount: '1 шт' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Панировочные сухари', amount: '100 г' },
+                        { name: 'Растительное масло', amount: '50 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Измельчите рыбу и лук в блендере.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте яйцо, сформируйте котлеты.',
+                            image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Обжарьте в панировке до золотистого цвета.',
+                            image: 'https://images.unsplash.com/photo-1580959375944-1ab5812c67b7?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'fish-4',
+                    name: 'Форель на гриле',
+                    image: 'https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=800&h=600&fit=crop',
+                    cookTime: '20 мин',
+                    servings: 2,
+                    category: 'fish',
+                    ingredients: [
+                        { name: 'Форель', amount: '2 шт' },
+                        { name: 'Лимон', amount: '1 шт' },
+                        { name: 'Чеснок', amount: '3 зубчика' },
+                        { name: 'Тимьян', amount: '2 веточки' },
+                        { name: 'Оливковое масло', amount: '3 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Смажьте рыбу смесью масла, чеснока и трав.',
+                            image: 'https://images.unsplash.com/photo-1580959375944-1ab5812c67b7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Жарьте на гриле по 5-7 минут с каждой стороны.',
+                            image: 'https://images.unsplash.com/photo-1559737558-2f5a6d68e22b?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Подавайте с дольками лимона.',
+                            image: 'https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'fish-5',
+                    name: 'Тунец в кунжуте',
+                    image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7c2?w=800&h=600&fit=crop',
+                    cookTime: '15 мин',
+                    servings: 2,
+                    category: 'fish',
+                    ingredients: [
+                        { name: 'Стейк тунца', amount: '400 г' },
+                        { name: 'Кунжут белый', amount: '50 г' },
+                        { name: 'Кунжут черный', amount: '50 г' },
+                        { name: 'Соевый соус', amount: '3 ст.л.' },
+                        { name: 'Имбирь', amount: '10 г' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Обваляйте стейки тунца в смеси кунжута.',
+                            image: 'https://images.unsplash.com/photo-1580959375944-1ab5812c67b7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте по 1 минуте с каждой стороны на сильном огне.',
+                            image: 'https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Нарежьте и подавайте с соевым соусом и имбирем.',
+                            image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7c2?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ],
+            pork: [
+                {
+                    id: 'pork-1',
+                    name: 'Свиные ребрышки BBQ',
+                    image: 'https://images.unsplash.com/photo-1602470520998-f4a52199a3d6?w=800&h=600&fit=crop',
+                    cookTime: '120 мин',
+                    servings: 4,
+                    category: 'pork',
+                    ingredients: [
+                        { name: 'Свиные ребрышки', amount: '1 кг' },
+                        { name: 'BBQ соус', amount: '200 мл' },
+                        { name: 'Мед', amount: '2 ст.л.' },
+                        { name: 'Чеснок', amount: '4 зубчика' },
+                        { name: 'Специи', amount: 'по вкусу' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Натрите ребрышки специями и чесноком.',
+                            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Запекайте при 160°C 90 минут под фольгой.',
+                            image: 'https://images.unsplash.com/photo-1624806992928-f992dda88e9b?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Смажьте соусом и запекайте еще 30 минут без фольги.',
+                            image: 'https://images.unsplash.com/photo-1602470520998-f4a52199a3d6?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pork-2',
+                    name: 'Свинина по-китайски',
+                    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&h=600&fit=crop',
+                    cookTime: '35 мин',
+                    servings: 4,
+                    category: 'pork',
+                    ingredients: [
+                        { name: 'Свинина', amount: '600 г' },
+                        { name: 'Болгарский перец', amount: '2 шт' },
+                        { name: 'Соевый соус', amount: '100 мл' },
+                        { name: 'Крахмал', amount: '2 ст.л.' },
+                        { name: 'Кунжутное масло', amount: '2 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте мясо соломкой, обваляйте в крахмале.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте на сильном огне 5 минут.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте перец и соус, готовьте 5 минут.',
+                            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pork-3',
+                    name: 'Свиной шашлык',
+                    image: 'https://images.unsplash.com/photo-1624806992928-f992dda88e9b?w=800&h=600&fit=crop',
+                    cookTime: '180 мин',
+                    servings: 6,
+                    category: 'pork',
+                    ingredients: [
+                        { name: 'Свинина (шея)', amount: '1.5 кг' },
+                        { name: 'Лук', amount: '3 шт' },
+                        { name: 'Уксус', amount: '50 мл' },
+                        { name: 'Специи для шашлыка', amount: '2 ст.л.' },
+                        { name: 'Масло растительное', amount: '3 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте мясо кусками, замаринуйте с луком и специями на 2-3 часа.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Нанижите на шампуры.',
+                            image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Жарьте на углях 20-30 минут, переворачивая.',
+                            image: 'https://images.unsplash.com/photo-1624806992928-f992dda88e9b?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pork-4',
+                    name: 'Свиные отбивные',
+                    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=600&fit=crop',
+                    cookTime: '25 мин',
+                    servings: 4,
+                    category: 'pork',
+                    ingredients: [
+                        { name: 'Свинина (вырезка)', amount: '600 г' },
+                        { name: 'Яйцо', amount: '2 шт' },
+                        { name: 'Панировочные сухари', amount: '150 г' },
+                        { name: 'Соль, перец', amount: 'по вкусу' },
+                        { name: 'Растительное масло', amount: '100 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Отбейте мясо, посолите и поперчите.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обмакните в яйцо, затем в сухари.',
+                            image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Обжарьте до золотистой корочки с двух сторон.',
+                            image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pork-5',
+                    name: 'Тушеная свинина с черносливом',
+                    image: 'https://images.unsplash.com/photo-1532634993-15f421e42ec0?w=800&h=600&fit=crop',
+                    cookTime: '90 мин',
+                    servings: 6,
+                    category: 'pork',
+                    ingredients: [
+                        { name: 'Свинина', amount: '1 кг' },
+                        { name: 'Чернослив', amount: '200 г' },
+                        { name: 'Лук', amount: '2 шт' },
+                        { name: 'Морковь', amount: '1 шт' },
+                        { name: 'Томатная паста', amount: '2 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Обжарьте нарезанное мясо с овощами.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте чернослив и томатную пасту, залейте водой.',
+                            image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Тушите под крышкой 1 час до мягкости.',
+                            image: 'https://images.unsplash.com/photo-1532634993-15f421e42ec0?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ],
+            vegetables: [
+                {
+                    id: 'veg-1',
+                    name: 'Овощное рагу',
+                    image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=600&fit=crop',
+                    cookTime: '40 мин',
+                    servings: 4,
+                    category: 'vegetables',
+                    ingredients: [
+                        { name: 'Баклажан', amount: '2 шт' },
+                        { name: 'Кабачок', amount: '2 шт' },
+                        { name: 'Помидоры', amount: '4 шт' },
+                        { name: 'Болгарский перец', amount: '2 шт' },
+                        { name: 'Лук', amount: '1 шт' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте все овощи кубиками.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте лук, затем добавьте остальные овощи.',
+                            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Тушите под крышкой 30 минут.',
+                            image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'veg-2',
+                    name: 'Запеченные овощи',
+                    image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop',
+                    cookTime: '35 мин',
+                    servings: 4,
+                    category: 'vegetables',
+                    ingredients: [
+                        { name: 'Картофель', amount: '500 г' },
+                        { name: 'Морковь', amount: '3 шт' },
+                        { name: 'Брокколи', amount: '300 г' },
+                        { name: 'Оливковое масло', amount: '4 ст.л.' },
+                        { name: 'Специи', amount: 'по вкусу' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте овощи крупными кусками.',
+                            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Сбрызните маслом и специями.',
+                            image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Запекайте при 200°C 30 минут.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'veg-3',
+                    name: 'Овощной салат',
+                    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=600&fit=crop',
+                    cookTime: '15 мин',
+                    servings: 4,
+                    category: 'vegetables',
+                    ingredients: [
+                        { name: 'Огурец', amount: '2 шт' },
+                        { name: 'Помидоры', amount: '3 шт' },
+                        { name: 'Салат листовой', amount: '200 г' },
+                        { name: 'Оливковое масло', amount: '3 ст.л.' },
+                        { name: 'Лимон', amount: '1 шт' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте овощи и салат.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Смешайте в большой миске.',
+                            image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Заправьте маслом и лимонным соком.',
+                            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'veg-4',
+                    name: 'Овощной суп',
+                    image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&h=600&fit=crop',
+                    cookTime: '45 мин',
+                    servings: 6,
+                    category: 'vegetables',
+                    ingredients: [
+                        { name: 'Картофель', amount: '4 шт' },
+                        { name: 'Морковь', amount: '2 шт' },
+                        { name: 'Капуста', amount: '300 г' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Томатная паста', amount: '2 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Нарежьте все овощи.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Сварите в подсоленной воде 30 минут.',
+                            image: 'https://images.unsplash.com/photo-1613844237701-8f3664fc2eff?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Добавьте томатную пасту и варите еще 10 минут.',
+                            image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'veg-5',
+                    name: 'Фаршированный перец',
+                    image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=800&h=600&fit=crop',
+                    cookTime: '60 мин',
+                    servings: 6,
+                    category: 'vegetables',
+                    ingredients: [
+                        { name: 'Болгарский перец', amount: '6 шт' },
+                        { name: 'Рис', amount: '200 г' },
+                        { name: 'Морковь', amount: '1 шт' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Томатный соус', amount: '300 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Отварите рис, смешайте с обжаренными овощами.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Начините перцы фаршем.',
+                            image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Тушите в томатном соусе 40 минут.',
+                            image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ],
+            pasta: [
+                {
+                    id: 'pasta-1',
+                    name: 'Карбонара',
+                    image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&h=600&fit=crop',
+                    cookTime: '25 мин',
+                    servings: 4,
+                    category: 'pasta',
+                    ingredients: [
+                        { name: 'Спагетти', amount: '400 г' },
+                        { name: 'Бекон', amount: '200 г' },
+                        { name: 'Яйца', amount: '4 шт' },
+                        { name: 'Пармезан', amount: '100 г' },
+                        { name: 'Черный перец', amount: '1 ч.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Отварите спагетти до состояния аль денте.',
+                            image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Обжарьте бекон до хрустящей корочки.',
+                            image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Смешайте пасту с яйцами, пармезаном и беконом.',
+                            image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pasta-2',
+                    name: 'Паста болоньезе',
+                    image: 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=800&h=600&fit=crop',
+                    cookTime: '45 мин',
+                    servings: 4,
+                    category: 'pasta',
+                    ingredients: [
+                        { name: 'Паста', amount: '400 г' },
+                        { name: 'Говяжий фарш', amount: '500 г' },
+                        { name: 'Томаты в соке', amount: '400 г' },
+                        { name: 'Лук', amount: '1 шт' },
+                        { name: 'Морковь', amount: '1 шт' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Обжарьте фарш с луком и морковью.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте томаты и тушите 30 минут.',
+                            image: 'https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Отварите пасту и смешайте с соусом.',
+                            image: 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pasta-3',
+                    name: 'Паста с креветками',
+                    image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&h=600&fit=crop',
+                    cookTime: '30 мин',
+                    servings: 4,
+                    category: 'pasta',
+                    ingredients: [
+                        { name: 'Паста', amount: '400 г' },
+                        { name: 'Креветки', amount: '400 г' },
+                        { name: 'Чеснок', amount: '4 зубчика' },
+                        { name: 'Сливки', amount: '200 мл' },
+                        { name: 'Оливковое масло', amount: '3 ст.л.' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Обжарьте креветки с чесноком на оливковом масле.',
+                            image: 'https://images.unsplash.com/photo-1559737558-2f5a6d68e22b?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Добавьте сливки и прогрейте.',
+                            image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Смешайте с отваренной пастой.',
+                            image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pasta-4',
+                    name: 'Лазанья',
+                    image: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=800&h=600&fit=crop',
+                    cookTime: '90 мин',
+                    servings: 6,
+                    category: 'pasta',
+                    ingredients: [
+                        { name: 'Листы для лазаньи', amount: '12 шт' },
+                        { name: 'Фарш говяжий', amount: '600 г' },
+                        { name: 'Сыр моцарелла', amount: '300 г' },
+                        { name: 'Томатный соус', amount: '500 мл' },
+                        { name: 'Бешамель', amount: '500 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Приготовьте мясной соус с томатами.',
+                            image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Выкладывайте слоями: листы, соус, бешамель, сыр.',
+                            image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Запекайте при 180°C 40 минут.',
+                            image: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=800&h=600&fit=crop'
+                        }
+                    ]
+                },
+                {
+                    id: 'pasta-5',
+                    name: 'Паста с песто',
+                    image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800&h=600&fit=crop',
+                    cookTime: '20 мин',
+                    servings: 4,
+                    category: 'pasta',
+                    ingredients: [
+                        { name: 'Паста', amount: '400 г' },
+                        { name: 'Базилик', amount: '50 г' },
+                        { name: 'Кедровые орехи', amount: '50 г' },
+                        { name: 'Пармезан', amount: '80 г' },
+                        { name: 'Оливковое масло', amount: '100 мл' }
+                    ],
+                    steps: [
+                        {
+                            step: 1,
+                            description: 'Измельчите базилик, орехи, пармезан и масло в блендере.',
+                            image: 'https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 2,
+                            description: 'Отварите пасту.',
+                            image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&h=600&fit=crop'
+                        },
+                        {
+                            step: 3,
+                            description: 'Смешайте горячую пасту с песто.',
+                            image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800&h=600&fit=crop'
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Получаем все рецепты одним массивом
+        const allRecipes = Object.values(recipes).flat();
+
+        // ===========================
+        // УПРАВЛЕНИЕ СОСТОЯНИЕМ
+        // ===========================
+        let currentPage = 'main';
+        let currentProductId = null;
+        let currentRecipeId = null;
+        let currentRecipes = [];
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+        // ===========================
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ===========================
+        function saveFavorites() {
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateBadges();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateBadges();
+        }
+
+        function updateBadges() {
+            const favCount = document.getElementById('favorites-count');
+            const cartCount = document.getElementById('cart-count');
+            
+            if (favorites.length > 0) {
+                favCount.textContent = favorites.length;
+                favCount.classList.remove('hidden');
+            } else {
+                favCount.classList.add('hidden');
+            }
+            
+            if (cart.length > 0) {
+                cartCount.textContent = cart.length;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'success' ? '#10b981' : '#6b7280';
+            toast.style.color = 'white';
+            toast.textContent = message;
+            
+            const container = document.getElementById('toast-container');
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function getRandomRecipes(productId, count) {
+            const productRecipes = recipes[productId] || [];
+            const shuffled = [...productRecipes].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, Math.min(count, shuffled.length));
+        }
+
+        function getRecipeById(id) {
+            return allRecipes.find(r => r.id === id);
+        }
+
+        // ===========================
+        // РЕНДЕР СТРАНИЦ
+        // ===========================
+        function showPage(page, data = {}) {
+            currentPage = page;
+            const app = document.getElementById('app');
+            
+            if (page === 'main') {
+                renderMainPage(app);
+            } else if (page === 'recipeList') {
+                currentProductId = data.productId;
+                currentRecipes = getRandomRecipes(data.productId, 10);
+                renderRecipeListPage(app);
+            } else if (page === 'recipeDetail') {
+                currentRecipeId = data.recipeId;
+                renderRecipeDetailPage(app);
+            } else if (page === 'favorites') {
+                renderFavoritesPage(app);
+            } else if (page === 'cart') {
+                renderCartPage(app);
+            }
+        }
+
+        function renderMainPage(container) {
+            const product = products.find(p => p.id === currentProductId);
+            
+            container.innerHTML = `
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold mb-4 text-gray-900">Выберите основной продукт</h2>
+                    <p class="text-lg text-gray-600">
+                        Нажмите на продукт, чтобы увидеть варианты блюд
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md-grid-cols-2 lg-grid-cols-3">
+                    ${products.map(product => `
+                        <div class="card overflow-hidden cursor-pointer" onclick="showPage('recipeList', { productId: '${product.id}' })">
+                            <div style="position: relative; padding-top: 100%;">
+                                <img 
+                                    src="${product.image}" 
+                                    alt="${product.name}"
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                />
+                                <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2), transparent);"></div>
+                                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 1.5rem;">
+                                    <h3 class="text-white text-2xl font-semibold">${product.name}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderRecipeListPage(container) {
+            const product = products.find(p => p.id === currentProductId);
+            
+            container.innerHTML = `
+                <div class="mb-8">
+                    <button onclick="showPage('main')" class="btn btn-secondary mb-4">
+                        ← Назад к продуктам
+                    </button>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h1 class="text-4xl font-bold text-gray-900 mb-2">Рецепты с ${product.name.toLowerCase()}</h1>
+                            <p class="text-gray-600">Выберите рецепт, который вам понравился</p>
+                        </div>
+                        <button onclick="refreshRecipes()" class="btn btn-outline">
+                            ↻ Обновить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md-grid-cols-2 lg-grid-cols-3">
+                    ${currentRecipes.map(recipe => `
+                        <div class="card overflow-hidden cursor-pointer" onclick="showPage('recipeDetail', { recipeId: '${recipe.id}' })">
+                            <div style="position: relative; padding-top: 66.67%;">
+                                <img 
+                                    src="${recipe.image}" 
+                                    alt="${recipe.name}"
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                />
+                            </div>
+                            <div style="padding: 1.25rem;">
+                                <h3 class="text-xl font-semibold mb-3">${recipe.name}</h3>
+                                <div class="flex gap-4 text-sm text-gray-600">
+                                    <div class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <span>${recipe.cookTime}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                        <span>${recipe.servings} порций</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderRecipeDetailPage(container) {
+            const recipe = getRecipeById(currentRecipeId);
+            const isFavorite = favorites.includes(recipe.id);
+            const inCart = cart.some(item => item.recipeId === recipe.id);
+            
+            container.innerHTML = `
+                <button onclick="window.history.back(); showPage('recipeList', { productId: '${currentProductId}' })" class="btn btn-secondary mb-6">
+                    ← Назад
+                </button>
+
+                <div class="card overflow-hidden mb-8">
+                    <div style="position: relative; padding-top: 56.25%;">
+                        <img 
+                            src="${recipe.image}" 
+                            alt="${recipe.name}"
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                        />
+                    </div>
+                    <div style="padding: 2rem;">
+                        <div class="flex justify-between items-start mb-4 flex-wrap gap-4">
+                            <h1 class="text-3xl font-bold">${recipe.name}</h1>
+                            <div class="flex gap-2">
+                                <button onclick="toggleFavorite('${recipe.id}')" class="btn ${isFavorite ? 'btn-primary' : 'btn-outline'}">
+                                    <svg class="w-4 h-4" fill="${isFavorite ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                    </svg>
+                                    ${isFavorite ? 'В избранном' : 'В избранное'}
+                                </button>
+                                <button onclick="addToCart('${recipe.id}')" class="btn ${inCart ? 'btn-secondary' : 'btn-primary'}" ${inCart ? 'disabled' : ''}>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${inCart ? 'M5 13l4 4L19 7' : 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'}"></path>
+                                    </svg>
+                                    ${inCart ? 'В корзине' : 'Добавить в корзину'}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>${recipe.cookTime}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                <span>${recipe.servings} порций</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-8" style="padding: 2rem;">
+                    <h2 class="text-2xl font-bold mb-6">Ингредиенты</h2>
+                    <ul>
+                        ${recipe.ingredients.map((ing, idx) => `
+                            <li class="flex justify-between items-center py-2 border-b ${idx === recipe.ingredients.length - 1 ? '' : 'border-gray-200'}">
+                                <span>${ing.name}</span>
+                                <span class="text-gray-600">${ing.amount}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="card" style="padding: 2rem;">
+                    <h2 class="text-2xl font-bold mb-6">Приготовление</h2>
+                    <div style="display: flex; flex-direction: column; gap: 2rem;">
+                        ${recipe.steps.map(step => `
+                            <div class="flex gap-6">
+                                <div class="step-number">${step.step}</div>
+                                <div style="flex: 1;">
+                                    <p class="text-lg mb-4">${step.description}</p>
+                                    <div style="border-radius: 0.5rem; overflow: hidden; position: relative; padding-top: 56.25%;">
+                                        <img 
+                                            src="${step.image}" 
+                                            alt="Шаг ${step.step}"
+                                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFavoritesPage(container) {
+            const favoriteRecipes = favorites.map(id => getRecipeById(id)).filter(r => r);
+            
+            container.innerHTML = `
+                <div class="mb-8">
+                    <button onclick="showPage('main')" class="btn btn-secondary mb-4">
+                        ← На главную
+                    </button>
+                    
+                    <h1 class="text-4xl font-bold text-gray-900 mb-2">Избранные рецепты</h1>
+                    <p class="text-gray-600">
+                        ${favoriteRecipes.length === 0 ? 'У вас пока нет избранных рецептов' : `Всего рецептов: ${favoriteRecipes.length}`}
+                    </p>
+                </div>
+
+                ${favoriteRecipes.length === 0 ? `
+                    <div class="text-center py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                        <p class="text-xl text-gray-500 mb-6">
+                            Вы еще не добавили ни одного рецепта в избранное
+                        </p>
+                        <button onclick="showPage('main')" class="btn btn-primary">
+                            Перейти к выбору продуктов
+                        </button>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md-grid-cols-2 lg-grid-cols-3">
+                        ${favoriteRecipes.map(recipe => `
+                            <div style="position: relative;">
+                                <div class="card overflow-hidden cursor-pointer" onclick="showPage('recipeDetail', { recipeId: '${recipe.id}' })">
+                                    <div style="position: relative; padding-top: 66.67%;">
+                                        <img 
+                                            src="${recipe.image}" 
+                                            alt="${recipe.name}"
+                                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                        />
+                                    </div>
+                                    <div style="padding: 1.25rem;">
+                                        <h3 class="text-xl font-semibold mb-3">${recipe.name}</h3>
+                                        <div class="flex gap-4 text-sm text-gray-600">
+                                            <div class="flex items-center gap-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                <span>${recipe.cookTime}</span>
+                                            </div>
+                                            <div class="flex items-center gap-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                                </svg>
+                                                <span>${recipe.servings} порций</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="event.stopPropagation(); removeFromFavorites('${recipe.id}')" class="btn btn-danger" style="position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.5rem;">
+                                    <svg class="w-4 h-4" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function renderCartPage(container) {
+            container.innerHTML = `
+                <div class="mb-8">
+                    <button onclick="showPage('main')" class="btn btn-secondary mb-4">
+                        ← На главную
+                    </button>
+                    
+                    <h1 class="text-4xl font-bold text-gray-900 mb-2">Список покупок</h1>
+                    <p class="text-gray-600">
+                        ${cart.length === 0 ? 'Корзина пуста' : `Рецептов в корзине: ${cart.length}`}
+                    </p>
+                </div>
+
+                ${cart.length === 0 ? `
+                    <div class="text-center py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <p class="text-xl text-gray-500 mb-6">
+                            Ваша корзина покупок пуста
+                        </p>
+                        <button onclick="showPage('main')" class="btn btn-primary">
+                            Перейти к выбору продуктов
+                        </button>
+                    </div>
+                ` : `
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        ${cart.map((item, cartIdx) => {
+                            const checkedCount = item.ingredients.filter(ing => ing.checked).length;
+                            const totalCount = item.ingredients.length;
+                            
+                            return `
+                                <div class="card" style="padding: 1.5rem;">
+                                    <div class="flex justify-between items-start mb-4 flex-wrap gap-4">
+                                        <div>
+                                            <h2 class="text-2xl font-bold mb-1">${item.recipeName}</h2>
+                                            <p class="text-sm text-gray-600">
+                                                Куплено: ${checkedCount} из ${totalCount}
+                                            </p>
+                                        </div>
+                                        <button onclick="removeFromCart('${item.recipeId}')" class="btn btn-danger">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                            Удалить
+                                        </button>
+                                    </div>
+
+                                    <div>
+                                        ${item.ingredients.map((ing, ingIdx) => `
+                                            <div class="flex items-center gap-3 py-3 border-b ${ingIdx === item.ingredients.length - 1 ? '' : 'border-gray-200'}">
+                                                <input 
+                                                    type="checkbox" 
+                                                    class="checkbox" 
+                                                    ${ing.checked ? 'checked' : ''}
+                                                    onchange="toggleIngredient('${item.recipeId}', '${ing.name}')"
+                                                />
+                                                <label class="flex-grow flex justify-between cursor-pointer ${ing.checked ? 'line-through text-gray-400' : ''}">
+                                                    <span>${ing.name}</span>
+                                                    <span class="text-gray-600">${ing.amount}</span>
+                                                </label>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+
+                                    ${checkedCount === totalCount ? `
+                                        <div style="margin-top: 1rem; padding: 0.75rem; background: #dcfce7; border-radius: 0.5rem; color: #15803d; text-align: center;">
+                                            ✓ Все продукты для этого блюда куплены!
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        // ===========================
+        // ДЕЙСТВИЯ
+        // ===========================
+        function refreshRecipes() {
+            currentRecipes = getRandomRecipes(currentProductId, 10);
+            showPage('recipeList', { productId: currentProductId });
+            showToast('Рецепты обновлены');
+        }
+
+        function toggleFavorite(recipeId) {
+            const index = favorites.indexOf(recipeId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast('Рецепт удален из избранного');
+            } else {
+                favorites.push(recipeId);
+                showToast('Рецепт добавлен в избранное');
+            }
+            saveFavorites();
+            showPage('recipeDetail', { recipeId });
+        }
+
+        function removeFromFavorites(recipeId) {
+            favorites = favorites.filter(id => id !== recipeId);
+            saveFavorites();
+            showToast('Рецепт удален из избранного');
+            showPage('favorites');
+        }
+
+        function addToCart(recipeId) {
+            const recipe = getRecipeById(recipeId);
+            if (!recipe) return;
+            
+            const existing = cart.find(item => item.recipeId === recipeId);
+            if (existing) {
+                showToast('Рецепт уже в корзине', 'info');
+                return;
+            }
+            
+            cart.push({
+                recipeId: recipe.id,
+                recipeName: recipe.name,
+                ingredients: recipe.ingredients.map(ing => ({
+                    ...ing,
+                    checked: false
+                }))
+            });
+            
+            saveCart();
+            showToast('Ингредиенты добавлены в корзину');
+            showPage('recipeDetail', { recipeId });
+        }
+
+        function removeFromCart(recipeId) {
+            const recipe = cart.find(item => item.recipeId === recipeId);
+            cart = cart.filter(item => item.recipeId !== recipeId);
+            saveCart();
+            showToast(`"${recipe.recipeName}" удален из корзины`);
+            showPage('cart');
+        }
+
+        function toggleIngredient(recipeId, ingredientName) {
+            const cartItem = cart.find(item => item.recipeId === recipeId);
+            if (!cartItem) return;
+            
+            const ingredient = cartItem.ingredients.find(ing => ing.name === ingredientName);
+            if (ingredient) {
+                ingredient.checked = !ingredient.checked;
+                saveCart();
+                showPage('cart');
+            }
+        }
+
+        // ===========================
+        // ИНИЦИАЛИЗАЦИЯ
+        // ===========================
+        updateBadges();
+        showPage('main');
+    </script>
+</body>
+</html>
